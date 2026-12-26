@@ -10,10 +10,16 @@ import os
 import shutil
 from pathlib import Path
 
+MAX_BYTES = 1024 * 1024
+
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
     source = Path(__file__).resolve().parent / "entry.jpg"
+    if not source.is_file():
+        raise FileNotFoundError(f"missing entry image: {source}")
+    if source.stat().st_size > MAX_BYTES:
+        raise ValueError("entry image exceeds the 1 MiB gate")
+    os.makedirs("/output", exist_ok=True)
     shutil.copyfile(source, "/output/entry.png")
 
 
